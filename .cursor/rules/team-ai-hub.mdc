@@ -1,0 +1,6 @@
+---
+description: "Team AI Hub project-wide engineering and safety rules"
+alwaysApply: true
+---
+
+Read `README.md`, `CLAUDE.md`, `docs/ARCHITECTURE.md` before editing. Preserve existing Laravel 12, Next.js 15 and Docker architecture. PHP strict types and PSR-12, typed TS, validation, authorization, error handling, security-focused tests. Keep migrations additive; do not delete Docker volumes, run migrate:fresh, read or share .env, or invent test results. Test with SQLite in memory. Prefer small auditable changes and documentation updates. The app is a local teaching prototype, not a production deployment.
