@@ -160,3 +160,23 @@
 .ah-modal label{font-weight:600}
 .ah-modal textarea{width:100%;border:1px solid #c8d3e6;border-radius:10px;padding:12px;font:inherit;resize:vertical}
 .ah-modal textarea:focus-visible{outline:3px solid #90abfa;outline-offset:1px}
+
+/* SoftArt review - extended tool details, screenshots, administration */
+.ah-detail-section{margin:18px 0;padding-top:14px;border-top:1px solid var(--ah-border)}
+.ah-detail-section h2{font-size:1.04rem;margin:0 0 8px}
+.ah-screenshot-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin:12px 0}
+.ah-screenshot-grid figure{margin:0;border:1px solid var(--ah-border);border-radius:11px;overflow:hidden;background:#f8fafc}
+.ah-screenshot-grid img{display:block;width:100%;height:150px;object-fit:contain;background:#e8eef8}
+.ah-screenshot-grid figcaption{font-size:12px;color:var(--ah-muted);padding:9px;overflow-wrap:anywhere;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.ah-admin-filters,.ah-audit-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));padding:20px;gap:15px}
+.ah-admin-filters label,.ah-audit-filters label,.ah-admin-new-user label{display:grid;gap:6px;color:var(--ah-text);font-size:13px;font-weight:650}
+.ah-admin-filters input,.ah-admin-filters select,.ah-audit-filters input,.ah-audit-filters select,.ah-admin-new-user input,.ah-admin-new-user select{min-width:0;width:100%;background:#fff;border:1px solid #cbd5e3;border-radius:9px;padding:11px;color:var(--ah-text);font:inherit}
+.ah-admin-users{display:grid;grid-template-columns:1fr 1fr;gap:24px;padding:24px}
+.ah-user-list{display:grid;gap:3px;align-content:start;max-height:520px;overflow:auto}
+.ah-user-list>div{display:grid;gap:4px;padding:10px 0;border-bottom:1px solid var(--ah-border);overflow-wrap:anywhere}
+.ah-user-list span{font-size:13px;color:var(--ah-muted)}
+.ah-user-list small{font-size:12px;color:#3154ae}
+.ah-admin-new-user{display:grid;align-content:start;gap:13px}
+.ah-admin-new-user h3{margin:0}
+.ah-admin-new-user p{margin:0}
+@media(max-width:850px){.ah-admin-users{grid-template-columns:1fr}.ah-screenshot-grid{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}}

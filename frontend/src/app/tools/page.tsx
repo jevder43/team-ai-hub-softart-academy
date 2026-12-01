@@ -14,6 +14,7 @@ function ToolListContent() {
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('');
   const [role, setRole] = useState('');
+  const [tag, setTag] = useState('');
   const [status, setStatus] = useState('');
   const [pageNumber, setPageNumber] = useState(1);
   const [page, setPage] = useState<Page<AiTool> | null>(null);
@@ -30,11 +31,12 @@ function ToolListContent() {
     if (query.trim()) params.set('search', query.trim());
     if (categoryValue) params.set('category_id', categoryValue);
     if (roleValue) params.set('role_id', roleValue);
+    if (tag) params.set('tag_id', tag);
     if (status) params.set('status', status);
     try { setPage(await api<Page<AiTool>>(`/api/ai-tools?${params}`)); }
     catch (e) { setError(e instanceof Error ? e.message : 'Грешка при зареждане.'); }
     finally { setLoading(false); }
-  }, [pageNumber, search, category, role, status]);
+  }, [pageNumber, search, category, role, status, tag]);
 
   useEffect(() => {
     Promise.all([getOptions(), getUser()]).then(([opts, current]) => { setOptions(opts); setUser(current); }).catch((e: unknown) => setError(e instanceof Error ? e.message : 'Грешка.'));
@@ -56,6 +58,7 @@ function ToolListContent() {
       <label><span className="ah-sr-only">Търсене</span><input placeholder="Търси инструмент..." value={search} onChange={(e) => setSearch(e.target.value)} /></label>
       <label><span className="ah-sr-only">Категория</span><select value={category} onChange={(e) => setCategory(e.target.value)}><option value="">Всички категории</option>{options?.categories.map((c) => <option value={c.id} key={c.id}>{c.name}</option>)}</select></label>
       <label><span className="ah-sr-only">Подходяща роля</span><select value={role} onChange={(e) => setRole(e.target.value)}><option value="">Всички роли</option>{options?.audience_roles.map((r) => <option value={r.id} key={r.id}>{r.label}</option>)}</select></label>
+      <label><span className="ah-sr-only">Таг</span><select value={tag} onChange={(e) => setTag(e.target.value)}><option value="">Всички тагове</option>{options?.tags?.map(t => <option value={t.id} key={t.id}>{t.name}</option>)}</select></label>
       <label><span className="ah-sr-only">Статус</span><select value={status} onChange={(e) => setStatus(e.target.value)}><option value="">Всички статуси</option><option value="approved">Одобрени</option><option value="pending">Чакащи</option><option value="rejected">Отказани</option></select></label>
       <button type="submit" className="ah-primary">Филтрирай</button>
     </form>
@@ -64,11 +67,12 @@ function ToolListContent() {
     <div className="ah-sectionheading"><h2>Инструменти</h2><span className="ah-muted">{page?.meta.total ?? '—'} резултата</span></div>
     {loading ? <p role="status">Зареждане...</p> : <div className="ah-card-grid">
       {page?.data.map((tool) => {
-        const canEdit = (user?.role === 'owner' && user?.two_factor_enabled) || (user?.id === tool.created_by && tool.status === 'pending');
+        const canEdit = (user?.role === 'owner' && user?.two_factor_enabled) || (user?.id === tool.created_by && ['pending','rejected'].includes(tool.status));
         return <article className="ah-panel ah-toolcard" key={tool.id}>
           <div className="ah-toolcard-top"><div className="ah-tool-icon">✦</div><span className="ah-chip-solid">{tool.difficulty === 'beginner' ? 'Начинаещ' : tool.difficulty === 'intermediate' ? 'Средно' : 'Напреднал'}</span></div>
           <h3>{tool.name}</h3><span className={`ah-review ah-review-${tool.status}`}>{tool.status === 'approved' ? 'Одобрен' : tool.status === 'pending' ? 'Чака одобрение' : 'Отказан'}</span><p>{tool.summary}</p>
-          <div className="ah-chips">{tool.categories.map((c) => <span key={c.id}>{c.name}</span>)}</div>
+          <div className="ah-chips">{tool.categories.map((c) => <span key={c.id}>{c.name}</span>)}{tool.tags?.map(t => <span key={`tag-${t.id}`}>#{t.name}</span>)}</div>
+          {tool.status === 'rejected' && user?.id === tool.created_by && <p className="ah-alert ah-alert-error">Причина за отказ: {tool.rejection_reason || 'Не е посочена причина.'} <Link href={`/tools/${tool.id}/edit`}>Коригирай и изпрати отново</Link></p>}
           <p className="ah-muted ah-roleline">За: {tool.audience_roles.map((r) => r.label).join(', ')}</p>
           <div className="ah-card-actions"><Link href={`/tools/${tool.id}`}>{tool.status === 'approved' ? 'Оценки и коментари' : 'Детайли'}</Link><a href={tool.website_url} target="_blank" rel="noopener noreferrer">Сайт ↗</a>{canEdit && <><Link href={`/tools/${tool.id}/edit`}>Редактирай</Link><button type="button" onClick={() => void remove(tool)} className="ah-danger-link">Изтрий</button></>}</div>
         </article>;

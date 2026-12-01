@@ -17,6 +17,8 @@ final class AiToolResource extends JsonResource
             'name' => $this->name,
             'summary' => $this->summary,
             'description' => $this->description,
+            'usage_instructions' => $this->usage_instructions,
+            'practical_examples' => $this->practical_examples,
             'website_url' => $this->website_url,
             'documentation_url' => $this->documentation_url,
             'difficulty' => $this->difficulty,
@@ -32,6 +34,16 @@ final class AiToolResource extends JsonResource
             ]),
             'categories' => $this->whenLoaded('categories', fn () => $this->categories->map(
                 fn ($category): array => ['id' => $category->id, 'name' => $category->name]
+            )),
+            'tags' => $this->whenLoaded('tags', fn () => $this->tags->map(
+                fn ($tag): array => ['id' => $tag->id, 'name' => $tag->name]
+            )),
+            'screenshots' => $this->whenLoaded('screenshots', fn () => $this->screenshots->map(
+                fn ($screenshot): array => [
+                    'id' => $screenshot->id,
+                    'name' => $screenshot->original_name,
+                    'url' => '/backend/api/ai-tools/'.$this->id.'/screenshots/'.$screenshot->id,
+                ]
             )),
             'audience_roles' => $this->whenLoaded('audienceRoles', fn () => $this->audienceRoles->map(
                 fn ($role): array => ['id' => $role->id, 'code' => $role->code, 'label' => $role->label]

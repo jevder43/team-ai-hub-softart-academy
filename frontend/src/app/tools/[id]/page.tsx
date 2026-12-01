@@ -5,13 +5,14 @@ import { useParams } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { WorkspaceShell } from '@/components/aihub/WorkspaceShell';
-import { deleteMyReview, getReviews, getTool, saveReview } from '@/lib/aihub-api';
-import type { AiTool, ReviewsResponse } from '@/lib/aihub-api';
+import { deleteMyReview, getReviews, getTool, getUser, saveReview } from '@/lib/aihub-api';
+import type { AiTool, ReviewsResponse, CurrentUser } from '@/lib/aihub-api';
 
 export default function ToolDetailsPage() {
   const params = useParams<{ id: string }>();
   const id = Number(params.id);
   const [tool, setTool] = useState<AiTool | null>(null);
+  const [user, setUser] = useState<CurrentUser | null>(null);
   const [reviews, setReviews] = useState<ReviewsResponse | null>(null);
   const [rating, setRating] = useState(5);
   const [comment, setComment] = useState('');
@@ -22,7 +23,8 @@ export default function ToolDetailsPage() {
 
   const refresh = useCallback(async () => {
     if (!Number.isSafeInteger(id) || id < 1) throw new Error('Невалиден инструмент.');
-    const toolResponse = await getTool(id);
+    const [toolResponse, current] = await Promise.all([getTool(id), getUser()]);
+    setUser(current);
     setTool(toolResponse.data);
     // Pending or rejected submissions remain viewable to their authors, but cannot receive reviews.
     if (toolResponse.data.status !== 'approved') {
@@ -80,7 +82,23 @@ export default function ToolDetailsPage() {
       <section className="ah-panel ah-detail-panel" aria-label="Информация за инструмента">
         <p>{tool.summary}</p>
         {tool.description && <p className="ah-muted ah-review-text">{tool.description}</p>}
-        <div className="ah-chips">{tool.categories.map(c => <span key={c.id}>{c.name}</span>)}</div>
+        {tool.status === 'rejected' && user?.id === tool.created_by && <div className="ah-alert ah-alert-error" role="alert">
+          <strong>Отказано предложение</strong>
+          <p>Причина: {tool.rejection_reason || 'Няма посочена причина.'}</p>
+          <Link href={`/tools/${tool.id}/edit`}>Редактирай и изпрати отново за одобрение</Link>
+        </div>}
+        {tool.usage_instructions && <section className="ah-detail-section"><h2>Как се използва</h2><p className="ah-review-text">{tool.usage_instructions}</p></section>}
+        {tool.practical_examples && <section className="ah-detail-section"><h2>Практически примери</h2><p className="ah-review-text">{tool.practical_examples}</p></section>}
+        {tool.screenshots?.length > 0 && <section className="ah-detail-section"><h2>Снимки от инструмента</h2>
+          <div className="ah-screenshot-grid">{tool.screenshots.map(item => <figure key={item.id}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={item.url} alt={`Примерен екран: ${item.name}`} loading="lazy" />
+            <figcaption>{item.name}</figcaption>
+          </figure>)}</div>
+        </section>}
+        {user && ((user.role === 'owner' && user.two_factor_enabled) || (user.id === tool.created_by && ['pending','rejected'].includes(tool.status))) &&
+          <p><Link href={`/tools/${tool.id}/edit`}>Редактирай инструмента</Link></p>}
+        <div className="ah-chips">{tool.categories.map(c => <span key={c.id}>{c.name}</span>)}{tool.tags?.map(t => <span key={`tag-${t.id}`}>#{t.name}</span>)}</div>
         <p className="ah-muted">Подходящ за: {tool.audience_roles.map(r => r.label).join(', ')}</p>
         <p>Ниво на трудност: <strong>{tool.difficulty === 'beginner' ? 'Начинаещ' : tool.difficulty === 'intermediate' ? 'Средно' : 'Напреднал'}</strong></p>
         <div className="ah-card-actions">

@@ -7,6 +7,7 @@ namespace App\Services;
 use App\Models\AiAudienceRole;
 use App\Models\AiCategory;
 use App\Models\AiTool;
+use App\Models\AiTag;
 use Illuminate\Support\Facades\Cache;
 
 final class CatalogCache
@@ -16,6 +17,7 @@ final class CatalogCache
     {
         return Cache::remember('team-ai-hub:catalog:options', 300, fn (): array => [
             'categories' => AiCategory::query()->orderBy('name')->get(['id', 'name'])->toArray(),
+            'tags' => AiTag::query()->orderBy('name')->get(['id', 'name'])->toArray(),
             'audience_roles' => AiAudienceRole::query()->orderBy('label')->get(['id', 'code', 'label'])->toArray(),
         ]);
     }

@@ -30,6 +30,9 @@ final class AuthController extends Controller
 
         $user = User::query()->where('email', $data['email'])->first();
         if (! $user || ! Hash::check($data['password'], $user->password)) {
+            $audit->record($request, 'auth.login_failed', null, [
+                'email_hash' => hash('sha256', mb_strtolower(trim($data['email']))),
+            ]);
             throw ValidationException::withMessages(['email' => ['Невалиден имейл или парола.']]);
         }
 
@@ -62,6 +65,7 @@ final class AuthController extends Controller
 
         $user = User::query()->find($id);
         if (! $user || ! $totp->consume($user, $data['code'])) {
+            $audit->record($request, 'auth.2fa_failed', null, ['pending_user_id' => $id]);
             throw ValidationException::withMessages(['code' => ['Невалиден или вече използван код.']]);
         }
 

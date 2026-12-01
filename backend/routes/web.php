@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\AdminController;
 use App\Http\Controllers\Api\AiCatalogController;
 use App\Http\Controllers\Api\AiCategoryController;
 use App\Http\Controllers\Api\AiToolReviewController;
+use App\Http\Controllers\Api\AiToolScreenshotController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\TwoFactorController;
 use App\Http\Middleware\EnsureOwnerWithTwoFactor;
@@ -33,6 +34,9 @@ Route::prefix('api')->group(function (): void {
         Route::get('/ai-tools', [AiCatalogController::class, 'index']);
         Route::post('/ai-tools', [AiCatalogController::class, 'store']);
         Route::get('/ai-tools/{aiTool}', [AiCatalogController::class, 'show']);
+        Route::get('/ai-tools/{aiTool}/screenshots/{screenshot}', [AiToolScreenshotController::class, 'show']);
+        Route::post('/ai-tools/{aiTool}/screenshots', [AiToolScreenshotController::class, 'store'])->middleware('throttle:10,1');
+        Route::delete('/ai-tools/{aiTool}/screenshots/{screenshot}', [AiToolScreenshotController::class, 'destroy']);
         Route::get('/ai-tools/{aiTool}/reviews', [AiToolReviewController::class, 'index']);
         Route::post('/ai-tools/{aiTool}/reviews', [AiToolReviewController::class, 'store'])
             ->middleware('throttle:12,1');
@@ -44,6 +48,8 @@ Route::prefix('api')->group(function (): void {
             Route::get('/tools', [AdminController::class, 'tools']);
             Route::post('/tools/{aiTool}/decision', [AdminController::class, 'decision']);
             Route::get('/activity', [AdminController::class, 'activity']);
+            Route::get('/users', [AdminController::class, 'users']);
+            Route::post('/users', [AdminController::class, 'storeUser'])->middleware('throttle:10,1');
         });
     });
 });

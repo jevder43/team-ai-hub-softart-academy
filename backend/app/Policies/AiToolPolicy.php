@@ -26,11 +26,11 @@ final class AiToolPolicy
 
     public function update(User $user, AiTool $tool): bool
     {
-        return ($user->isOwner() && $user->hasTwoFactor()) || ($tool->created_by === $user->id && $tool->status === 'pending');
+        return ($user->isOwner() && $user->hasTwoFactor()) || ($tool->created_by === $user->id && in_array($tool->status, ['pending', 'rejected'], true));
     }
 
     public function delete(User $user, AiTool $tool): bool
     {
-        return ($user->isOwner() && $user->hasTwoFactor()) || ($tool->created_by === $user->id && $tool->status === 'pending');
+        return ($user->isOwner() && $user->hasTwoFactor()) || ($tool->created_by === $user->id && in_array($tool->status, ['pending', 'rejected'], true));
     }
 }

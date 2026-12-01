@@ -44,4 +44,7 @@ yarn-error.log*
 **/node_modules/
 **/vendor/
 **/.next/
-.day10-backup/
+
+# Local private backups and validation outputs
+backups/
+docs/local-checks/

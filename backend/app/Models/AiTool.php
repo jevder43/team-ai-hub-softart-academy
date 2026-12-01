@@ -14,7 +14,7 @@ final class AiTool extends Model
     /** @var list<string> */
     protected $fillable = [
         'created_by', 'name', 'summary', 'description', 'website_url',
-        'documentation_url', 'difficulty', 'status', 'reviewed_by',
+        'documentation_url', 'difficulty', 'usage_instructions', 'practical_examples', 'status', 'reviewed_by',
         'reviewed_at', 'rejection_reason',
     ];
 
@@ -42,6 +42,16 @@ final class AiTool extends Model
     public function audienceRoles(): BelongsToMany
     {
         return $this->belongsToMany(AiAudienceRole::class, 'ai_audience_role_ai_tool');
+    }
+
+    public function tags(): BelongsToMany
+    {
+        return $this->belongsToMany(AiTag::class, 'ai_tag_ai_tool');
+    }
+
+    public function screenshots(): HasMany
+    {
+        return $this->hasMany(AiToolScreenshot::class);
     }
 
     public function reviews(): HasMany
